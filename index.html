@@ -533,6 +533,14 @@
       border-top: 1px solid var(--line);
     }
 
+    /* ---------- Tabs: with JavaScript on, only the chosen tab shows ---------- */
+    .tabs-on { scroll-behavior: auto; }
+    .tabs-on body { display: flex; flex-direction: column; min-height: 100vh; }
+    .tabs-on main { flex: 1 0 auto; }
+    .tabs-on .tab-panel { display: none; }
+    .tabs-on .tab-panel.active { display: block; }
+    .tabs-on .page-section { border-top: 0; }
+
     /* ---------- Footer ---------- */
     .site-footer {
       border-top: 1px solid var(--line);
@@ -607,6 +615,7 @@
       * { transition: none !important; }
     }
   </style>
+  <script>document.documentElement.className += " tabs-on";</script>
 </head>
 
 <body>
@@ -626,6 +635,7 @@
           <li><a href="#about-me">About Me</a></li>
           <li><a href="#about-emdr">About EMDR</a></li>
           <li><a href="#policies">Policies</a></li>
+          <li><a href="#videos">Videos</a></li>
           <li><a href="#resources">Resources</a></li>
         </ul>
       </nav>
@@ -635,7 +645,7 @@
   <main>
 
     <!-- ===================== WELCOME ===================== -->
-    <div id="welcome">
+    <div id="welcome" class="tab-panel active">
       <div class="wrap">
 
         <section class="hero">
@@ -719,7 +729,7 @@
     </div>
 
     <!-- ===================== ABOUT ME ===================== -->
-    <section class="page-section alt" id="about-me" aria-labelledby="about-me-heading">
+    <section class="page-section alt tab-panel" id="about-me" aria-labelledby="about-me-heading">
       <div class="wrap">
         <header class="section-head">
           <h2 id="about-me-heading">About Me</h2>
@@ -784,7 +794,7 @@
     </section>
 
     <!-- ===================== ABOUT EMDR ===================== -->
-    <section class="page-section" id="about-emdr" aria-labelledby="about-emdr-heading">
+    <section class="page-section tab-panel" id="about-emdr" aria-labelledby="about-emdr-heading">
       <div class="wrap">
         <header class="section-head">
           <h2 id="about-emdr-heading">About EMDR Therapy</h2>
@@ -801,7 +811,7 @@
     </section>
 
     <!-- ===================== POLICIES ===================== -->
-    <section class="page-section alt" id="policies" aria-labelledby="policies-heading">
+    <section class="page-section alt tab-panel" id="policies" aria-labelledby="policies-heading">
       <div class="wrap">
         <header class="section-head">
           <h2 id="policies-heading">Our Policies</h2>
@@ -1002,17 +1012,15 @@
       </div>
     </section>
 
-    <!-- ===================== RESOURCES ===================== -->
-    <section class="page-section" id="resources" aria-labelledby="resources-heading">
+    <!-- ===================== VIDEOS ===================== -->
+    <section class="page-section tab-panel" id="videos" aria-labelledby="videos-heading">
       <div class="wrap">
         <header class="section-head">
-          <h2 id="resources-heading">Resources</h2>
+          <h2 id="videos-heading">Videos</h2>
         </header>
 
         <div class="content">
-      <h3 id="links-heading">Links</h3>
-
-      <ul class="link-list" aria-labelledby="links-heading">
+      <ul class="link-list" aria-labelledby="videos-heading">
 
         <li>
           <p class="link-title">Introduction to EMDR Therapy, <span class="by">by EMDR International Association</span></p>
@@ -1030,13 +1038,30 @@
         </li>
 
         <li>
-          <p class="link-title">One Man&rsquo;s Story</p>
-          <p class="link-url"><a href="https://www.esquire.com/entertainment/books/a23549472/adam-cayton-holland-tragedy-plus-time-book-excerpt/" target="_blank" rel="noopener">https://www.esquire.com/entertainment/books/a23549472/adam-cayton-holland-tragedy-plus-time-book-excerpt/</a></p>
-        </li>
-
-        <li>
           <p class="link-title">The Repair of Intergenerational Trauma</p>
           <p class="link-url"><a href="https://m.youtube.com/watch?v=1toKt7cY4vc&amp;feature=youtu.be" target="_blank" rel="noopener">https://m.youtube.com/watch?v=1toKt7cY4vc&amp;feature=youtu.be</a></p>
+        </li>
+
+      </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RESOURCES ===================== -->
+    <section class="page-section tab-panel" id="resources" aria-labelledby="resources-heading">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="resources-heading">Resources</h2>
+        </header>
+
+        <div class="content">
+      <h3 id="links-heading">Links</h3>
+
+      <ul class="link-list" aria-labelledby="links-heading">
+
+        <li>
+          <p class="link-title">One Man&rsquo;s Story</p>
+          <p class="link-url"><a href="https://www.esquire.com/entertainment/books/a23549472/adam-cayton-holland-tragedy-plus-time-book-excerpt/" target="_blank" rel="noopener">https://www.esquire.com/entertainment/books/a23549472/adam-cayton-holland-tragedy-plus-time-book-excerpt/</a></p>
         </li>
 
         <li>
@@ -1059,7 +1084,8 @@
     (function () {
       var toggle = document.querySelector('.menu-toggle');
       var nav = document.getElementById('main-nav');
-      var links = nav ? nav.querySelectorAll('a[href^="#"]') : [];
+      var links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]')) : [];
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
 
       // Opens and closes the navigation menu on small screens
       function setMenu(open) {
@@ -1074,22 +1100,36 @@
         });
       }
 
-      // Highlights the menu tab for the section currently on screen
-      if (!('IntersectionObserver' in window)) return;
-      var map = {};
-      links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          links.forEach(function (a) { a.removeAttribute('aria-current'); });
-          var a = map[entry.target.id];
-          if (a) a.setAttribute('aria-current', 'true');
+      // Finds which tab a page element lives in
+      function panelOf(el) {
+        while (el && el !== document.body) {
+          if (el.classList && el.classList.contains('tab-panel')) return el;
+          el = el.parentNode;
+        }
+        return null;
+      }
+
+      // Shows the tab named in the address (#policies, #videos, ...) and hides the rest.
+      // A link to something inside a tab (like #client-forms) opens that tab and scrolls to it.
+      function showTab() {
+        var id = location.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch (e) {}
+        var target = id ? document.getElementById(id) : null;
+        var panel = target ? panelOf(target) : null;
+        if (!panel) { panel = panels[0]; target = null; }
+
+        panels.forEach(function (p) { p.classList.toggle('active', p === panel); });
+        links.forEach(function (a) {
+          if (a.getAttribute('href') === '#' + panel.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
         });
-      }, { rootMargin: '-35% 0px -60% 0px' });
-      Object.keys(map).forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) observer.observe(el);
-      });
+
+        if (target && target !== panel) target.scrollIntoView();
+        else window.scrollTo(0, 0);
+      }
+
+      window.addEventListener('hashchange', showTab);
+      showTab();
     })();
   </script>
 </body>
