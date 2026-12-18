@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Center for EMDR Therapy | Psychotherapy that Transforms</title>
+  <meta name="description" content="Center for EMDR Therapy. Virtual EMDR and IFS-informed psychotherapy with Sherilyn Lacy, LPC-MHSP, for clients located in Tennessee.">
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Design tokens (light mode) ---------- */
+    :root {
+      --bg: #ffffff;
+      --surface: #f1f6f6;
+      --surface-strong: #e3eeee;
+      --ink: #1d2e34;
+      --muted: #4a5f66;
+      --teal: #2a6b70;
+      --teal-dark: #1f5257;
+      --line: #cad9da;
+
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Figtree", "Segoe UI", Helvetica, Arial, sans-serif;
+
+      --page-width: 1240px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+
+    a { color: var(--teal); }
+    a:hover { color: var(--teal-dark); }
+
+    :focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--page-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ---------- Header: logo + navigation tabs ---------- */
+    .site-header {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.5rem;
+      padding-top: 0.9rem;
+      padding-bottom: 0.9rem;
+    }
+
+    /* LOGO SPOT (very top left).
+       To insert your logo, replace the <span class="logo-placeholder"></span>
+       with:  <img src="images/logo.png" alt="Center for EMDR Therapy logo"> */
+    .logo {
+      display: block;
+      flex: 0 0 auto;
+      line-height: 0;
+    }
+    .logo img { height: 84px; width: auto; display: block; }
+    .logo-placeholder {
+      display: block;
+      width: 76px;
+      height: 76px;
+      border: 2px dashed var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .menu-toggle {
+      display: none;
+      margin-left: auto;
+      font: inherit;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: var(--bg);
+      border: 1.5px solid var(--teal);
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      cursor: pointer;
+    }
+
+    .main-nav { flex: 1 1 auto; }
+
+    .main-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.15rem 0.1rem;
+    }
+
+    .main-nav a {
+      display: block;
+      padding: 0.6rem 0.7rem;
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 6px 6px 0 0;
+    }
+    .main-nav a:hover {
+      background: var(--surface);
+      color: var(--teal-dark);
+    }
+    .main-nav a[aria-current="page"] {
+      color: var(--teal-dark);
+      font-weight: 600;
+      border-bottom-color: var(--teal);
+      background: var(--surface);
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      text-align: center;
+      padding: 3.75rem 0 1rem;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--teal-dark);
+    }
+
+    .hero .subtitle {
+      margin: 0.75rem 0 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      color: var(--muted);
+    }
+
+    /* ---------- Welcome ---------- */
+    .welcome {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 2.5rem 0 0;
+      text-align: center;
+    }
+
+    .welcome h2 {
+      margin: 0 0 1rem;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      line-height: 1.2;
+    }
+
+    /* Placeholder copy: replace with your real welcome text. */
+    .welcome p {
+      margin: 0;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    /* ---------- Buttons ---------- */
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem 0 3.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 1.75rem;
+      font-family: var(--sans);
+      font-size: 1.02rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      border: 2px solid var(--teal);
+      border-radius: 999px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary { background: var(--teal); color: #ffffff; }
+    .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #ffffff; }
+
+    .btn-secondary { background: var(--bg); color: var(--teal-dark); }
+    .btn-secondary:hover { background: var(--surface-strong); color: var(--teal-dark); }
+
+    /* ---------- Three main sections ---------- */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+      align-items: start;
+      padding-bottom: 4.5rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 1.25rem;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--teal-dark);
+    }
+
+    /* Fees */
+    .price {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.6rem;
+      margin: 0 0 1.5rem;
+    }
+    .price .amount {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .price .unit { font-size: 1.05rem; color: var(--muted); }
+
+    .panel h3 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .insurers {
+      list-style: none;
+      margin: 0 0 1.25rem;
+      padding: 0;
+    }
+    .insurers li {
+      padding: 0.5rem 0 0.5rem 1rem;
+      border-left: 3px solid var(--teal);
+      margin-bottom: 0.5rem;
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .panel .note { margin: 0; color: var(--muted); }
+
+    /* Hours */
+    .hours {
+      margin: 0 0 1.5rem;
+      padding: 0;
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0.6rem 1.25rem;
+    }
+    .hours dt { font-weight: 600; }
+    .hours dd { margin: 0; }
+
+    .virtual { margin: 0; }
+    .virtual strong { display: block; font-weight: 600; }
+    .virtual span { color: var(--muted); }
+
+    .contact-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--bg);
+      border: 2px solid var(--teal);
+      border-radius: 16px;
+      overflow-wrap: anywhere;
+    }
+    .contact-box p { margin: 0 0 0.35rem; }
+    .contact-box p:last-child { margin-bottom: 0; }
+    .contact-box .aside { color: var(--muted); font-size: 0.95rem; }
+
+    /* Picture */
+    /* PICTURE SPOT.
+       To insert your photo, replace the empty <div class="photo-frame"></div>
+       with:  <div class="photo-frame"><img src="images/sherilyn-lacy.jpg" alt="Sherilyn Lacy, LPC-MHSP"></div> */
+    .portrait { margin: 0; }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      border-radius: 999px 999px 20px 20px;
+      overflow: hidden;
+    }
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .portrait figcaption {
+      margin-top: 1.25rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .portrait .name {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--teal-dark);
+      margin-bottom: 0.25rem;
+    }
+    .portrait .cred { display: block; }
+    .portrait .license { display: block; color: var(--muted); font-size: 0.95rem; margin-bottom: 0.5rem; }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 1.5rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+      .info-grid { gap: 1.5rem; }
+      .panel { padding: 1.75rem 1.4rem; }
+    }
+
+    @media (max-width: 900px) {
+      .menu-toggle { display: inline-block; }
+
+      .main-nav {
+        flex: 1 1 100%;
+        display: none;
+      }
+      .main-nav.open { display: block; }
+
+      .main-nav ul {
+        flex-direction: column;
+        justify-content: flex-start;
+        border-top: 1px solid var(--line);
+        padding-top: 0.5rem;
+      }
+      .main-nav a {
+        border-bottom: 0;
+        border-left: 3px solid transparent;
+        border-radius: 0 6px 6px 0;
+        padding: 0.7rem 0.9rem;
+        font-size: 1rem;
+      }
+      .main-nav a[aria-current="page"] { border-left-color: var(--teal); }
+
+      .info-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 34rem;
+        margin: 0 auto;
+      }
+      /* Keep the photo from getting enormous when stacked */
+      .portrait { max-width: 22rem; margin: 0 auto; }
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding-top: 2.5rem; }
+      .button-row { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== Header: logo (top left) + navigation tabs ===== -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html" aria-label="Center for EMDR Therapy home">
+        <img src="images/logo.png" alt="Center for EMDR Therapy logo" width="145" height="84">
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Welcome</a></li>
+          <li><a href="about-me.html">About Me</a></li>
+          <li><a href="make-an-appt.html">Make An Appt</a></li>
+          <li><a href="about-emdr.html">About EMDR</a></li>
+          <li><a href="about-ifs.html">About IFS</a></li>
+          <li><a href="about-ifs-informed-emdr.html">About IFS-Informed EMDR</a></li>
+          <li><a href="policies.html">Policies</a></li>
+          <li><a href="videos.html">Videos</a></li>
+          <li><a href="blogs.html">Blogs</a></li>
+          <li><a href="resources.html">Resources</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ===== Title + subtitle ===== -->
+    <section class="hero">
+      <h1>Center for EMDR Therapy</h1>
+      <p class="subtitle">Psychotherapy that Transforms</p>
+    </section>
+
+    <!-- ===== Welcome ===== -->
+    <section class="welcome" aria-labelledby="welcome-heading">
+      <h2 id="welcome-heading">Welcome</h2>
+      <!-- Placeholder text: replace with your welcome paragraph -->
+      <p>
+        Searching for change? Profound and permanent change is possible, and EMDR (Eye Movement Desensitization and
+        Reprocessing) Therapy is a powerful tool to help you meet your goals for change&hellip;for healing&hellip;for
+        the life you want for yourself. For more about EMDR, visit
+        <a href="https://www.emdria.org/" target="_blank" rel="noopener">emdria.org</a>.
+      </p>
+    </section>
+
+    <!-- ===== Buttons ===== -->
+    <div class="button-row">
+      <a class="btn btn-primary" href="more-information.html">More Information</a>
+      <a class="btn btn-secondary" href="make-an-appt.html">Steps to Making An Appointment</a>
+    </div>
+
+    <!-- ===== Fees / Hours / Picture ===== -->
+    <div class="info-grid">
+
+      <!-- Fees -->
+      <section class="panel" aria-labelledby="fees-heading">
+        <h2 id="fees-heading">Fees</h2>
+
+        <p class="price">
+          <span class="amount">$100</span>
+          <span class="unit">per 50-minute session</span>
+        </p>
+
+        <h3>Credentialed with:</h3>
+        <ul class="insurers">
+          <li>Blue Cross Blue Shield of Tennessee</li>
+          <li>Cigna</li>
+          <li>United Healthcare</li>
+        </ul>
+
+        <p class="note">Also for EAP with the insurance companies listed above.</p>
+      </section>
+
+      <!-- Hours + contact box -->
+      <div>
+        <section class="panel" aria-labelledby="hours-heading">
+          <h2 id="hours-heading">Hours</h2>
+
+          <dl class="hours">
+            <dt>Tuesday</dt>
+            <dd>10:00 a.m. &ndash; 2:00 p.m.</dd>
+            <dt>Wednesday</dt>
+            <dd>10:00 a.m. &ndash; 2:00 p.m.</dd>
+            <dt>Thursday</dt>
+            <dd>10:00 a.m. &ndash; 2:00 p.m.</dd>
+          </dl>
+
+          <p class="virtual">
+            <strong>Only virtual sessions</strong>
+            <span>(Client must be physically located in Tennessee)</span>
+          </p>
+        </section>
+
+        <div class="contact-box">
+          <p><a href="mailto:Sherilynlacy@gmail.com">Sherilynlacy@gmail.com</a></p>
+          <p><a href="tel:+14239109430">423-910-9430</a></p>
+          <p class="aside">(can also text this number)</p>
+        </div>
+      </div>
+
+      <!-- Picture -->
+      <figure class="portrait">
+        <div class="photo-frame"><img src="images/sherilyn-lacy.jpg" alt="Sherilyn Lacy, LPC-MHSP" width="960" height="1200"></div>
+        <figcaption>
+          <span class="name">Sherilyn Lacy, LPC-MHSP</span>
+          <span class="license">(State of TN Lic. # 4448)</span>
+          <span class="cred">Certified EMDR Therapist</span>
+          <span class="cred">Level 1 Trained IFS Therapist</span>
+        </figcaption>
+      </figure>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; 2026 Center for EMDR Therapy</div>
+  </footer>
+
+  <script>
+    // Opens and closes the navigation menu on small screens
+    (function () {
+      var toggle = document.querySelector('.menu-toggle');
+      var nav = document.getElementById('main-nav');
+      if (!toggle || !nav) return;
+
+      toggle.addEventListener('click', function () {
+        var isOpen = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.textContent = isOpen ? 'Close' : 'Menu';
+      });
+    })();
+  </script>
+</body>
+</html>
