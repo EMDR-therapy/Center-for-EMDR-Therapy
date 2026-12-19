@@ -598,6 +598,7 @@
     .bk-hold strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.2rem; color: var(--teal-dark); }
     .bk-hold .count { font-variant-numeric: tabular-nums; font-weight: 600; }
     .bk-hold.low { border-color: #c79a1a; background: #fff8e1; }
+    .bk-warn { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #e4c872; color: #7a5a00; }
     .bk-form label { display: block; font-weight: 600; font-size: .96rem; margin: 0 0 .85rem; }
     .bk-form input[type=text], .bk-form input[type=email], .bk-form input[type=tel], .bk-form textarea {
       display: block; width: 100%; margin-top: .25rem; padding: .65rem .8rem; font: inherit; font-weight: 400; color: var(--ink);
@@ -1222,7 +1223,10 @@
               <div id="bk-hold" class="bk-hold" hidden>
                 <strong>We are holding this time for you</strong>
                 <span id="bk-hold-when"></span><br>
-                Held for <span class="count" id="bk-count">10:00</span> more. Choosing another time releases this one.
+                Choosing another time releases this one.
+                <div id="bk-warn" class="bk-warn" role="alert" hidden>
+                  <strong>Your time is about to be released.</strong> It will be released in <span class="count" id="bk-count">60 seconds</span> unless you confirm your booking.
+                </div>
               </div>
 
               <form id="bk-form" class="bk-form" hidden novalidate>
@@ -1428,17 +1432,16 @@
       function renderTimes() {
         var box = $('bk-times'); box.textContent = '';
         var title = $('bk-day-title');
-        var list = S.selDate ? (S.days[S.selDate] || []) : [];
+        var list = S.selDate ? (S.days[S.selDate] || []).filter(function (s) { return s.status !== 'taken'; }) : [];
         title.textContent = S.selDate ? '2. ' + nice(S.selDate) : '2. Pick a time';
         if (!S.selDate) { var p = document.createElement('p'); p.className = 'bk-empty'; p.textContent = 'Choose a day on the calendar to see available times.'; box.appendChild(p); box.style.display = 'block'; return; }
         box.style.display = '';
-        if (!list.length) { var q = document.createElement('p'); q.className = 'bk-empty'; q.textContent = 'No times on this day. Please pick another day.'; box.appendChild(q); box.style.display = 'block'; return; }
+        if (!list.length) { var q = document.createElement('p'); q.className = 'bk-empty'; q.textContent = 'No times left on this day. Please pick another day.'; box.appendChild(q); box.style.display = 'block'; return; }
         list.forEach(function (s) {
           var b = document.createElement('button'); b.type = 'button';
           b.className = 'bk-time' + (s.status === 'yours' ? ' yours' : '');
           b.textContent = clock(s.time);
-          b.disabled = s.status === 'taken' || S.busy;
-          if (s.status === 'taken') b.setAttribute('aria-label', clock(s.time) + ', not available');
+          b.disabled = S.busy;
           if (s.status === 'yours') { b.setAttribute('aria-pressed', 'true'); b.disabled = false; }
           (function (time) { b.addEventListener('click', function () { choose(S.selDate + 'T' + time); }); })(s.time);
           box.appendChild(b);
@@ -1457,9 +1460,10 @@
       function tick() {
         if (!S.hold) return;
         var left = Math.max(0, S.hold.expiresAt - now());
-        var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
-        $('bk-count').textContent = m + ':' + pad(s);
-        $('bk-hold').classList.toggle('low', left < 60000);
+        var low = left < 60000, secs = Math.max(1, Math.ceil(left / 1000));
+        $('bk-count').textContent = secs + (secs === 1 ? ' second' : ' seconds');
+        $('bk-warn').hidden = !low;
+        $('bk-hold').classList.toggle('low', low);
         if (left <= 0) { S.hold = null; status('Your hold ran out and the time was released. Please pick a time again.', 'err'); load(true); }
       }
 
