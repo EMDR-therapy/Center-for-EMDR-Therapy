@@ -1,12 +1,12 @@
 // Fill in the Firebase "web app" settings (Firebase console > Project settings > Your apps).
 // These are not secrets: they only identify your project. Sign-in is limited to your email.
 window.EMDR_ADMIN = {
-  apiBase: '/api',
+  apiBase: 'https://us-east1-emdr-therapy-website.cloudfunctions.net/bookingApi',
   dev: false,
   firebase: {
-    apiKey: 'PASTE_API_KEY',
-    authDomain: 'YOUR-PROJECT-ID.firebaseapp.com',
-    projectId: 'YOUR-PROJECT-ID',
-    appId: 'PASTE_APP_ID'
+    apiKey: 'AIzaSyA4NIZW_ieYqQafQnQtzkHSR0v1Urqd-Is',
+    authDomain: 'emdr-therapy-website.firebaseapp.com',
+    projectId: 'emdr-therapy-website',
+    appId: '1:1079447552398:web:a5f529c7ef0255dc8ea4df'
   }
 };
