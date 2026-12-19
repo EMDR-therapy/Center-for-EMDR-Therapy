@@ -1491,9 +1491,9 @@
         S.hold = null;
         var data = JSON.stringify({ session: session });
         try {
-          if (navigator.sendBeacon && navigator.sendBeacon(API + '/release', new Blob([data], { type: 'application/json' }))) return;
+          if (navigator.sendBeacon && navigator.sendBeacon(API + '/release', data)) return;
         } catch (e) {}
-        fetch(API + '/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(function () {});
+        fetch(API + '/release', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: data, keepalive: true }).catch(function () {});
       }
 
       $('bk-form').addEventListener('submit', function (ev) {
@@ -1528,10 +1528,19 @@
 
       // ----- lifecycle -----
       function stopTimers() { clearInterval(pollTimer); clearInterval(tickTimer); pollTimer = tickTimer = null; }
+      // A refresh, a closed tab or a crash can leave a hold behind. Starting fresh drops it,
+      // including the one from this browser's previous visit.
+      function clearLeftovers() {
+        var ids = [session], prev = null;
+        try { prev = localStorage.getItem('bk-prev-session'); localStorage.setItem('bk-prev-session', session); } catch (e) {}
+        if (prev && prev !== session) ids.push(prev);
+        S.hold = null;
+        return Promise.all(ids.map(function (id) { return call('POST', '/release', { session: id }).catch(function () {}); }));
+      }
       function start() {
         S.booked = false; $('bk-done').hidden = true; status('');
         var t = new Date(); if (!S.month) S.month = { y: t.getFullYear(), m: t.getMonth() };
-        call('GET', '/config').then(function (c) {
+        clearLeftovers().then(function () { return call('GET', '/config'); }).then(function (c) {
           S.conf = { minutes: c.sessionMinutes, holdMinutes: c.holdMinutes, maxDays: c.maxDaysAhead };
           S.tz = c.timezone;
           return load(true).then(function () {
