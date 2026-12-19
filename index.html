@@ -17,6 +17,85 @@
     // If the site lives somewhere else, uncomment and put your function address here:
     window.EMDR_BOOKING = { apiBase: "https://us-east1-emdr-therapy-website.cloudfunctions.net/bookingApi" };
   </script>
+  <!-- Loading screen and loading-state styles. Their own block so they apply on the very first paint. -->
+  <style>
+    :root { --spark: #f07a12; --spark-track: #cad9da; }
+
+    /* ---------- Page loading screen ---------- */
+    #page-loader {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem; background: #ffffff; text-align: center;
+      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      animation: pl-failsafe 0.3s ease 9s forwards; /* if scripts never run, it still leaves */
+    }
+    .is-ready #page-loader { opacity: 0; visibility: hidden; animation: none; }
+    @keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
+    .pl-name {
+      margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
+      font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; color: #1f5257;
+    }
+    .pl-msg { margin: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 0.95rem; color: #4a5f66; }
+    #page-loader .sweep { --track: min(16rem, 62vw); margin: 1.6rem auto 1.1rem; }
+
+    /* The sweep: one dot gliding along a line, like the light followed during EMDR */
+    .sweep {
+      --track: 14rem; --dot: 14px;
+      position: relative; display: block; width: var(--track); height: var(--dot); margin: 0 auto;
+      background:
+        radial-gradient(circle closest-side, var(--spark-track) 0 60%, transparent 66%) left center / var(--dot) var(--dot) no-repeat,
+        radial-gradient(circle closest-side, var(--spark-track) 0 60%, transparent 66%) right center / var(--dot) var(--dot) no-repeat,
+        linear-gradient(var(--spark-track), var(--spark-track)) center / calc(100% - var(--dot)) 2px no-repeat;
+    }
+    .sweep > i {
+      position: absolute; top: 0; left: 0; width: var(--dot); height: var(--dot); border-radius: 50%;
+      background: var(--spark); box-shadow: 0 0 0 5px rgba(240, 122, 18, 0.16);
+      animation: sweep 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+    }
+    @keyframes sweep { to { transform: translateX(calc(var(--track) - var(--dot))); } }
+
+    /* Small version, drawn before the text of a busy message or button */
+    .bk-status.busy::before, .btn.is-loading::before {
+      content: ""; display: inline-block; width: 2.6rem; height: 10px; margin-right: 0.65rem; vertical-align: middle;
+      background:
+        radial-gradient(circle closest-side, var(--spark) 0 72%, transparent 80%) 0 50% / 10px 10px no-repeat,
+        linear-gradient(var(--spark-track), var(--spark-track)) 50% 50% / calc(100% - 10px) 2px no-repeat;
+      animation: sweep-mini 1.3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+    }
+    @keyframes sweep-mini {
+      from { background-position: 0 50%, 50% 50%; }
+      to { background-position: 100% 50%, 50% 50%; }
+    }
+    .bk-status.busy { --spark-track: #a9c1c3; }
+    .btn-primary.is-loading { --spark: #ffffff; --spark-track: rgba(255, 255, 255, 0.45); }
+    .bk-form .btn.is-loading[disabled] { opacity: 1; cursor: progress; }
+
+    /* ---------- Booking: loading state ---------- */
+    .bk-loading-slow { margin: -0.4rem 0 1rem; font-size: 0.95rem; color: var(--muted); }
+    .bk-cal.is-loading { opacity: 0.5; pointer-events: none; transition: opacity 0.15s ease; }
+    .sk {
+      display: block; background-color: #dbe8e8;
+      background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 60%);
+      background-size: 250% 100%; background-repeat: no-repeat; background-position: 100% 0;
+      animation: sk-shimmer 1.6s linear infinite;
+    }
+    @keyframes sk-shimmer { to { background-position: 0 0; } }
+    .sk-nav { width: 2.6rem; height: 2.6rem; border-radius: 999px; }
+    .sk-label { width: 9.5rem; height: 1.6rem; border-radius: 8px; }
+    .sk-dow { height: 0.9rem; margin: 0.35rem 0.5rem; border-radius: 6px; }
+    .sk-day { aspect-ratio: 1 / 1; border-radius: 14px; }
+    .sk-heading { width: 12rem; height: 1.6rem; margin-bottom: 1rem; border-radius: 8px; }
+    .sk-time { height: 2.9rem; border-radius: 999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sweep > i { animation: pl-breathe 2.4s ease-in-out infinite alternate; left: calc(50% - var(--dot) / 2); }
+      .bk-status.busy::before, .btn.is-loading::before { animation: none; background-position: 50% 50%, 50% 50%; }
+      .sk { animation: none; }
+    }
+    @keyframes pl-breathe { from { opacity: 0.35; } to { opacity: 1; } }
+    @media print { #page-loader { display: none !important; } }
+  </style>
+  <noscript><style>#page-loader { display: none !important; }</style></noscript>
   <style>
     /* ---------- Design tokens ---------- */
     :root {
@@ -698,6 +777,15 @@
 
 <body>
 
+  <!-- ===== Loading screen: covers the page until it is ready (see the script at the bottom) ===== -->
+  <div id="page-loader" role="status">
+    <div>
+      <p class="pl-name">Center for EMDR Therapy</p>
+      <span class="sweep" aria-hidden="true"><i></i></span>
+      <p class="pl-msg">One moment</p>
+    </div>
+  </div>
+
   <!-- ===== Header: logo (top left) + navigation tabs ===== -->
   <header class="site-header">
     <div class="wrap header-inner">
@@ -1202,6 +1290,21 @@
           <button class="btn btn-secondary" type="button" id="bk-retry">Try again</button>
         </div>
 
+        <div id="bk-loading" class="bk-loading" hidden>
+          <p class="bk-status busy" role="status">Checking available times&hellip;</p>
+          <p class="bk-loading-slow" id="bk-loading-slow" hidden>Still working. The first load can take a few seconds.</p>
+          <div class="bk-grid" aria-hidden="true">
+            <div class="bk-panel">
+              <div class="bk-month"><span class="sk sk-nav"></span><span class="sk sk-label"></span><span class="sk sk-nav"></span></div>
+              <div class="bk-cal" id="bk-skel-cal"></div>
+            </div>
+            <div class="bk-panel">
+              <span class="sk sk-heading"></span>
+              <div class="bk-times" id="bk-skel-times"></div>
+            </div>
+          </div>
+        </div>
+
         <div id="bk-main" hidden>
           <p class="bk-status" id="bk-status" role="status" aria-live="polite"></p>
           <div class="bk-grid">
@@ -1344,7 +1447,7 @@
         try { sessionStorage.setItem('bk-session', session); } catch (e) {}
       }
 
-      var S = { conf: null, days: {}, tz: 'America/New_York', month: null, selDate: null, hold: null, clockSkew: 0, busy: false, active: false, booked: false };
+      var S = { conf: null, days: {}, tz: 'America/New_York', month: null, selDate: null, hold: null, clockSkew: 0, busy: false, active: false, booked: false, loaded: false, starting: false, startId: 0 };
       var pollTimer = null, tickTimer = null;
 
       var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -1360,6 +1463,34 @@
       function now() { return Date.now() + S.clockSkew; }
 
       function status(msg, kind) { var el = $('bk-status'); el.textContent = msg || ''; el.className = 'bk-status' + (kind ? ' ' + kind : ''); }
+
+      // ----- loading state -----
+      // Shown the first time the booking page opens (and after a failure or a booking), while the
+      // service wakes up and the first month of times arrives.
+      (function buildSkeleton() {
+        var cal = $('bk-skel-cal'), times = $('bk-skel-times'), i, el;
+        for (i = 0; i < 7; i++) { el = document.createElement('span'); el.className = 'sk sk-dow'; cal.appendChild(el); }
+        for (i = 0; i < 35; i++) { el = document.createElement('span'); el.className = 'sk sk-day'; cal.appendChild(el); }
+        for (i = 0; i < 6; i++) { el = document.createElement('span'); el.className = 'sk sk-time'; times.appendChild(el); }
+      })();
+      var slowTimer = null, giveUpTimer = null;
+      function setLoading(on) {
+        clearTimeout(slowTimer); clearTimeout(giveUpTimer);
+        $('bk-loading').hidden = !on; $('bk-loading-slow').hidden = true;
+        if (!on) return;
+        slowTimer = setTimeout(function () { $('bk-loading-slow').hidden = false; }, 4000);
+        // Very slow: also offer the phone and email. If the times still arrive, finishStart swaps back to the form.
+        giveUpTimer = setTimeout(function () { if (S.starting) { $('bk-loading').hidden = true; $('bk-fallback').hidden = false; } }, 20000);
+      }
+      function finishStart(ok) {
+        S.starting = false; setLoading(false);
+        $('bk-main').hidden = !ok || S.booked;
+        $('bk-fallback').hidden = ok;
+      }
+      function setSubmitting(on) {
+        var b = $('bk-submit'); b.disabled = on; b.classList.toggle('is-loading', on);
+        b.textContent = on ? 'Booking…' : 'Confirm appointment';
+      }
 
       function call(method, path, body) {
         return fetch(API + path, {
@@ -1387,7 +1518,8 @@
           // Keep our hold state in step with the server (it may have expired).
           if (j.yourHold) S.hold = j.yourHold;
           else if (S.hold) { S.hold = null; status('Your hold ended. Please pick a time again.', 'err'); }
-          $('bk-fallback').hidden = true; $('bk-main').hidden = S.booked;
+          S.loaded = true;
+          if (!S.starting) { $('bk-fallback').hidden = true; $('bk-main').hidden = S.booked; }
           render();
         }).catch(function (e) {
           if (!S.conf) { $('bk-main').hidden = true; $('bk-fallback').hidden = false; }
@@ -1471,7 +1603,7 @@
       function choose(slot) {
         if (S.busy) return;
         if (S.hold && S.hold.slot === slot) return;
-        S.busy = true; status('Holding that time…');
+        S.busy = true; status('Holding that time…', 'busy');
         renderTimes();
         call('POST', '/hold', { slot: slot, session: session }).then(function (j) {
           S.hold = { slot: j.slot, expiresAt: j.expiresAt };
@@ -1506,7 +1638,7 @@
         if (!f.elements.inTennessee.checked) return status('Please confirm you will be in Tennessee during your session.', 'err');
         var fields = {};
         Array.prototype.forEach.call(f.querySelectorAll('[data-extra]'), function (el) { fields[el.getAttribute('data-extra')] = el.type === 'checkbox' ? (el.checked ? 'Yes' : 'No') : el.value.trim(); });
-        S.busy = true; $('bk-submit').disabled = true; status('Booking your appointment…');
+        S.busy = true; setSubmitting(true); status('Booking your appointment…');
         call('POST', '/book', {
           session: session, slot: S.hold.slot, firstName: v('firstName'), lastName: v('lastName'), email: v('email'), phone: v('phone'),
           inTennessee: true, website: f.elements.website.value, fields: fields
@@ -1519,11 +1651,22 @@
         }).catch(function (e) {
           status(e.message, 'err');
           if (e.status === 409) { S.hold = null; }
-        }).then(function () { S.busy = false; $('bk-submit').disabled = false; if (!S.booked) load(true); });
+        }).then(function () { S.busy = false; setSubmitting(false); if (!S.booked) load(true); });
       });
 
-      $('bk-prev').addEventListener('click', function () { S.month = { y: new Date(S.month.y, S.month.m - 1, 1).getFullYear(), m: new Date(S.month.y, S.month.m - 1, 1).getMonth() }; S.selDate = null; load(true); });
-      $('bk-next').addEventListener('click', function () { S.month = { y: new Date(S.month.y, S.month.m + 1, 1).getFullYear(), m: new Date(S.month.y, S.month.m + 1, 1).getMonth() }; S.selDate = null; load(true); });
+      // Month buttons: dim the calendar and say so while the new month loads
+      function loadMonth() {
+        var el = $('bk-status'), keep = { text: el.textContent, cls: el.className };
+        $('bk-cal').classList.add('is-loading');
+        status('Checking available times…', 'busy');
+        load(true).then(function () {
+          $('bk-cal').classList.remove('is-loading');
+          if (el.classList.contains('busy')) { el.textContent = keep.text; el.className = keep.cls; }
+        });
+      }
+
+      $('bk-prev').addEventListener('click', function () { S.month = { y: new Date(S.month.y, S.month.m - 1, 1).getFullYear(), m: new Date(S.month.y, S.month.m - 1, 1).getMonth() }; S.selDate = null; loadMonth(); });
+      $('bk-next').addEventListener('click', function () { S.month = { y: new Date(S.month.y, S.month.m + 1, 1).getFullYear(), m: new Date(S.month.y, S.month.m + 1, 1).getMonth() }; S.selDate = null; loadMonth(); });
       $('bk-retry').addEventListener('click', function () { start(); });
 
       // ----- lifecycle -----
@@ -1538,8 +1681,13 @@
         return Promise.all(ids.map(function (id) { return call('POST', '/release', { session: id }).catch(function () {}); }));
       }
       function start() {
+        var token = ++S.startId;
         S.booked = false; $('bk-done').hidden = true; status('');
         var t = new Date(); if (!S.month) S.month = { y: t.getFullYear(), m: t.getMonth() };
+        // First visit (or after a failure or a booking): show the loading state. Otherwise refresh quietly.
+        S.starting = $('bk-main').hidden;
+        $('bk-fallback').hidden = true;
+        if (S.starting) { S.loaded = false; setLoading(true); }
         clearLeftovers().then(function () { return call('GET', '/config'); }).then(function (c) {
           S.conf = { minutes: c.sessionMinutes, holdMinutes: c.holdMinutes, maxDays: c.maxDaysAhead };
           S.tz = c.timezone;
@@ -1547,7 +1695,11 @@
             // jump to the first month that has times, once
             if (!S.selDate && !Object.keys(S.days).length && !S.jumped) { S.jumped = true; S.month = { y: S.month.y, m: S.month.m + 1 }; if (S.month.m > 11) S.month = { y: S.month.y + 1, m: 0 }; return load(true); }
           });
-        }).catch(function () { $('bk-main').hidden = true; $('bk-fallback').hidden = false; });
+        }).then(function () {
+          if (token === S.startId) finishStart(S.loaded);
+        }, function () {
+          if (token === S.startId) finishStart(false);
+        });
         stopTimers();
         pollTimer = setInterval(function () { if (!document.hidden && !S.busy && S.conf) load(true); }, 15000);
         tickTimer = setInterval(tick, 1000);
@@ -1563,6 +1715,37 @@
       if (panel.classList.contains('active')) onTab('book'); // page opened directly on #book
     })();
 
+  </script>
+
+  <script>
+    // ---------- Page loading screen ----------
+    // The screen at the top of <body> covers the page while fonts, images and scripts arrive, then fades out.
+    // It stays at least a moment so it never flickers, and it always leaves within a few seconds, even if
+    // something stalls.
+    (function () {
+      var loader = document.getElementById('page-loader');
+      if (!loader) return;
+      var root = document.documentElement;
+      var returning = false;
+      try { returning = !!sessionStorage.getItem('pl-seen'); sessionStorage.setItem('pl-seen', '1'); } catch (e) {}
+      var MIN = returning ? 250 : 700, MAX = 6000, t0 = Date.now(), done = false;
+
+      function leave() {
+        if (done) return;
+        done = true;
+        setTimeout(function () {
+          root.classList.add('is-ready');
+          setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 700);
+        }, Math.max(0, MIN - (Date.now() - t0)));
+      }
+
+      var loaded = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise(function (resolve) { window.addEventListener('load', resolve); });
+      // Read document.fonts.ready after "load" so it covers the fonts the page actually asked for.
+      loaded.then(function () { return document.fonts && document.fonts.ready; }).then(leave, leave);
+      setTimeout(leave, MAX);
+    })();
   </script>
 </body>
 </html>
