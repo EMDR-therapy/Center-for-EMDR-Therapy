@@ -73,6 +73,65 @@
     .savebar .wrap { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .msg { font-weight: 500; } .msg.err { color: var(--danger); } .msg.ok { color: var(--teal-dark); }
     @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .dow { width: 100%; } }
+
+    /* ---------- Loading states ---------- */
+    :root { --spark: #f07a12; --spark-track: var(--line); }
+    .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .boot { text-align: center; padding: 5rem 1rem; }
+    .boot-msg { margin: 1.4rem 0 0; color: var(--muted); }
+    .boot-note { margin: .5rem 0 1rem; color: var(--muted); font-size: .95rem; }
+
+    /* The sweep: one dot gliding along a line, like the light followed during EMDR */
+    .sweep {
+      --track: 12rem; --dot: 14px;
+      position: relative; display: block; width: var(--track); height: var(--dot); margin: 0 auto;
+      background:
+        radial-gradient(circle closest-side, var(--spark-track) 0 60%, transparent 66%) left center / var(--dot) var(--dot) no-repeat,
+        radial-gradient(circle closest-side, var(--spark-track) 0 60%, transparent 66%) right center / var(--dot) var(--dot) no-repeat,
+        linear-gradient(var(--spark-track), var(--spark-track)) center / calc(100% - var(--dot)) 2px no-repeat;
+    }
+    .sweep > i {
+      position: absolute; top: 0; left: 0; width: var(--dot); height: var(--dot); border-radius: 50%;
+      background: var(--spark); box-shadow: 0 0 0 5px rgba(240, 122, 18, .16);
+      animation: sweep 1.7s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+    }
+    @keyframes sweep { to { transform: translateX(calc(var(--track) - var(--dot))); } }
+
+    /* Small version, drawn before the text of a busy button */
+    .btn.is-loading::before {
+      content: ""; display: inline-block; width: 2.4rem; height: 10px; margin-right: .6rem; vertical-align: middle;
+      background:
+        radial-gradient(circle closest-side, var(--spark) 0 72%, transparent 80%) 0 50% / 10px 10px no-repeat,
+        linear-gradient(var(--spark-track), var(--spark-track)) 50% 50% / calc(100% - 10px) 2px no-repeat;
+      animation: sweep-mini 1.3s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+    }
+    @keyframes sweep-mini {
+      from { background-position: 0 50%, 50% 50%; }
+      to { background-position: 100% 50%, 50% 50%; }
+    }
+    .btn-primary.is-loading { --spark: #fff; --spark-track: rgba(255, 255, 255, .45); }
+    .btn-danger.is-loading { --spark: var(--danger); --spark-track: #e6c4c4; }
+    .btn.is-loading[disabled] { opacity: .85; cursor: progress; }
+
+    /* Placeholder rows while the appointment list loads */
+    .sk {
+      display: block; background-color: #dbe8e8;
+      background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, .7) 50%, rgba(255, 255, 255, 0) 60%);
+      background-size: 250% 100%; background-repeat: no-repeat; background-position: 100% 0;
+      animation: sk-shimmer 1.6s linear infinite;
+    }
+    @keyframes sk-shimmer { to { background-position: 0 0; } }
+    .skel-list { background: #fff; border-radius: 14px; padding: .35rem 1rem; }
+    .skel-row { display: flex; gap: 1.25rem; align-items: center; padding: .95rem 0; border-top: 1px solid var(--line); }
+    .skel-row:first-of-type { border-top: 0; }
+    .skel-row .sk { height: 1rem; border-radius: 6px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sweep > i { animation: pl-breathe 2.4s ease-in-out infinite alternate; left: calc(50% - var(--dot) / 2); }
+      .btn.is-loading::before { animation: none; background-position: 50% 50%, 50% 50%; }
+      .sk { animation: none; }
+    }
+    @keyframes pl-breathe { from { opacity: .35; } to { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -82,7 +141,16 @@
   </div></header>
 
   <main class="wrap">
-    <section class="signin" id="signin">
+    <noscript><p class="boot-msg" style="text-align:center">This page needs JavaScript turned on.</p><style>.boot { display: none; }</style></noscript>
+
+    <section class="boot" id="boot" role="status" aria-live="polite">
+      <span class="sweep" aria-hidden="true"><i></i></span>
+      <p class="boot-msg" id="bootMsg">Checking sign-in…</p>
+      <p class="boot-note hidden" id="bootNote"></p>
+      <button class="btn btn-sm hidden" id="bootReload" type="button">Reload</button>
+    </section>
+
+    <section class="signin hidden" id="signin">
       <h2>Sign in</h2>
       <p class="sub">Only the owner's Google account can open this page.</p>
       <button class="btn btn-primary" id="signInBtn" type="button">Sign in with Google</button>
@@ -126,7 +194,12 @@
       <section class="card">
         <h2>Upcoming appointments</h2>
         <p class="sub">Booked through the website. They are also on your Google Calendar.</p>
-        <div id="bookings"><p class="none">Loading…</p></div>
+        <div id="bookings"><div class="skel-list" role="status">
+          <span class="sr">Loading appointments…</span>
+          <div class="skel-row" aria-hidden="true"><span class="sk" style="width:24%"></span><span class="sk" style="width:22%"></span><span class="sk" style="width:34%"></span></div>
+          <div class="skel-row" aria-hidden="true"><span class="sk" style="width:20%"></span><span class="sk" style="width:26%"></span><span class="sk" style="width:30%"></span></div>
+          <div class="skel-row" aria-hidden="true"><span class="sk" style="width:26%"></span><span class="sk" style="width:18%"></span><span class="sk" style="width:36%"></span></div>
+        </div></div>
       </section>
     </div>
   </main>
@@ -144,11 +217,32 @@
     const $ = (id) => document.getElementById(id);
     let getToken = async () => null, cfg = null, dirty = false, view = new Date(), selDate = null;
 
+    // ---------- loading states ----------
+    let slowT1, slowT2;
+    function showBoot(msg) {
+      $('signin').classList.add('hidden'); $('boot').classList.remove('hidden');
+      $('bootMsg').textContent = msg;
+      $('bootNote').classList.add('hidden'); $('bootReload').classList.add('hidden');
+      clearTimeout(slowT1); clearTimeout(slowT2);
+      // The first request after a quiet spell can take a few seconds while the booking service wakes up.
+      slowT1 = setTimeout(() => { $('bootNote').textContent = 'Still working. The first load can take a few seconds.'; $('bootNote').classList.remove('hidden'); }, 4000);
+      slowT2 = setTimeout(() => { $('bootNote').textContent = 'This is taking longer than usual.'; $('bootReload').classList.remove('hidden'); }, 20000);
+    }
+    function hideBoot() { clearTimeout(slowT1); clearTimeout(slowT2); $('boot').classList.add('hidden'); }
+    function showSignin() { hideBoot(); $('signin').classList.remove('hidden'); }
+    $('bootReload').onclick = () => location.reload();
+    function setBusy(btn, on, label) {
+      if (on) { if (label) { btn.dataset.label = btn.textContent; btn.textContent = label; } }
+      else if (btn.dataset.label) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+      btn.disabled = on; btn.classList.toggle('is-loading', on);
+    }
+
     // ---------- sign-in ----------
     async function setupAuth() {
       if (CFG.dev) { // local test mode only: no Google sign-in
         getToken = async () => 'owner';
         $('signInBtn').onclick = () => start('owner@example.com (test mode)');
+        showSignin();
         return;
       }
       const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
@@ -158,11 +252,14 @@
       getToken = async () => auth.currentUser ? auth.currentUser.getIdToken() : null;
       $('signInBtn').onclick = async () => {
         $('signinMsg').textContent = '';
+        if (auth.currentUser) { start(auth.currentUser.email); return; } // already signed in: just try loading again
+        setBusy($('signInBtn'), true, 'Waiting for Google…');
         try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
         catch (e) { $('signinMsg').textContent = 'Sign-in did not finish. Please try again.'; }
+        finally { setBusy($('signInBtn'), false); }
       };
       $('signOut').onclick = () => A.signOut(auth).then(() => location.reload());
-      A.onAuthStateChanged(auth, (u) => { if (u) start(u.email); });
+      A.onAuthStateChanged(auth, (u) => { if (u) start(u.email); else showSignin(); });
     }
 
     async function api(method, path, body) {
@@ -173,22 +270,25 @@
       return j;
     }
 
-    let started = false;
+    let started = false, starting = false;
     async function start(email) {
-      if (started) return;
+      if (started || starting) return;
+      starting = true;
+      showBoot('Loading your schedule…');
       try {
         const c = await api('GET', '/admin/config');
         started = true;
         cfg = c.config;
-        $('signin').classList.add('hidden');
+        hideBoot();
         $('app').classList.remove('hidden'); $('savebar').classList.remove('hidden'); $('who').classList.remove('hidden');
         $('whoEmail').textContent = email;
         if (CFG.dev) $('signOut').classList.add('hidden');
         renderAll(); loadBookings();
       } catch (e) {
         $('signinMsg').textContent = e.status === 401 ? 'That Google account is not allowed to manage this calendar.' : e.message;
+        showSignin();
         if (!CFG.dev && e.status === 401) { const A = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'); A.signOut(A.getAuth()); }
-      }
+      } finally { starting = false; }
     }
 
     // ---------- helpers ----------
@@ -285,8 +385,10 @@
 
     $('save').onclick = async () => {
       const msg = $('saveMsg'); msg.textContent = 'Saving…'; msg.className = 'msg';
+      setBusy($('save'), true);
       try { const r = await api('PUT', '/admin/config', { config: cfg }); cfg = r.config; dirty = false; renderAll(); msg.textContent = 'Saved. The booking calendar is updated.'; msg.className = 'msg ok'; }
       catch (e) { msg.textContent = e.message; msg.className = 'msg err'; }
+      finally { setBusy($('save'), false); }
     };
     window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -305,8 +407,9 @@
             const notify = confirm(`Cancel ${b.firstName} ${b.lastName} on ${b.when}?\n\nPress OK to cancel it, then you will be asked whether to email the client.`);
             if (!notify) return;
             const tell = confirm('Send the client a cancellation email?\n\nOK = send the email\nCancel = do not email');
+            setBusy(cancel, true, 'Cancelling…');
             try { await api('POST', '/admin/cancel', { slot: b.slot, notify: tell }); loadBookings(); }
-            catch (e) { alert(e.message); }
+            catch (e) { setBusy(cancel, false); alert(e.message); }
           };
           const extra = Object.entries(b.fields || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
           tb.append(el('tr', {}, el('td', { textContent: b.when }), el('td', { textContent: `${b.firstName} ${b.lastName}`, title: extra }), el('td', { textContent: `${b.email} · ${b.phone}` }), el('td', {}, cancel)));
@@ -315,7 +418,7 @@
       } catch (e) { box.textContent = e.message; }
     }
 
-    setupAuth().catch((e) => { $('signinMsg').textContent = 'Could not load sign-in. Check config.js.'; console.error(e); });
+    setupAuth().catch((e) => { $('signinMsg').textContent = 'Could not load sign-in. Check config.js.'; showSignin(); console.error(e); });
   </script>
 </body>
 </html>
