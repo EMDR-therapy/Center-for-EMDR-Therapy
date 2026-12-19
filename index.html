@@ -19,13 +19,14 @@
   </script>
   <!-- Loading screen and loading-state styles. Their own block so they apply on the very first paint. -->
   <style>
-    :root { --spark: #f07a12; --spark-track: #cad9da; }
+    :root { --spark: #f07a12; --spark-track: #cfdee6; }
 
     /* ---------- Page loading screen ---------- */
     #page-loader {
       position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9999;
       display: flex; align-items: center; justify-content: center;
-      padding: 1.5rem; background: #ffffff; text-align: center;
+      padding: 1.5rem; text-align: center;
+      background: var(--ripples-light) 50% 50% / min(1000px, 150vw) auto no-repeat, #ffffff;
       transition: opacity 0.45s ease, visibility 0s linear 0.45s;
       animation: pl-failsafe 0.3s ease 9s forwards; /* if scripts never run, it still leaves */
     }
@@ -33,9 +34,9 @@
     @keyframes pl-failsafe { to { opacity: 0; visibility: hidden; } }
     .pl-name {
       margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
-      font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; color: #1f5257;
+      font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; color: #114a62;
     }
-    .pl-msg { margin: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 0.95rem; color: #4a5f66; }
+    .pl-msg { margin: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 0.95rem; color: #445d6a; }
     #page-loader .sweep { --track: min(16rem, 62vw); margin: 1.6rem auto 1.1rem; }
 
     /* The sweep: one dot gliding along a line, like the light followed during EMDR */
@@ -66,7 +67,7 @@
       from { background-position: 0 50%, 50% 50%; }
       to { background-position: 100% 50%, 50% 50%; }
     }
-    .bk-status.busy { --spark-track: #a9c1c3; }
+    .bk-status.busy { --spark-track: #a9c2cf; }
     .btn-primary.is-loading { --spark: #ffffff; --spark-track: rgba(255, 255, 255, 0.45); }
     .bk-form .btn.is-loading[disabled] { opacity: 1; cursor: progress; }
 
@@ -74,7 +75,7 @@
     .bk-loading-slow { margin: -0.4rem 0 1rem; font-size: 0.95rem; color: var(--muted); }
     .bk-cal.is-loading { opacity: 0.5; pointer-events: none; transition: opacity 0.15s ease; }
     .sk {
-      display: block; background-color: #dbe8e8;
+      display: block; background-color: #dde9ef;
       background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 60%);
       background-size: 250% 100%; background-repeat: no-repeat; background-position: 100% 0;
       animation: sk-shimmer 1.6s linear infinite;
@@ -100,19 +101,34 @@
     /* ---------- Design tokens ---------- */
     :root {
       --bg: #ffffff;
-      --surface: #f1f6f6;
-      --surface-strong: #e3eeee;
-      --ink: #1d2e34;
-      --muted: #4a5f66;
-      --teal: #2a6b70;
-      --teal-dark: #1f5257;
-      --line: #cad9da;
+      --surface: #eef4f7;            /* mist: tinted sections and wells */
+      --surface-strong: #dce8ee;
+      --ink: #16323f;
+      --muted: #445d6a;
+      --teal: #1a6f8c;               /* tide: buttons, links, markers */
+      --teal-dark: #114a62;          /* harbor: headings, hover */
+      --line: #cfdee6;
+      --line-strong: #a9c2cf;
+
+      --deep: #0d3a4f;               /* deep water: hero, page titles, footer */
+      --deep-2: #092c3d;
+      --glow: #3aa0bf;
+      --amber: #f07a12;              /* the one warm point of light, taken from the iris in the logo */
 
       --serif: "Newsreader", Georgia, "Times New Roman", serif;
       --sans: "Figtree", "Segoe UI", Helvetica, Arial, sans-serif;
 
       --page-width: 1240px;
       --header-offset: 7rem;
+
+      --shadow-soft: 0 1px 2px rgba(13, 58, 79, 0.05), 0 8px 22px -12px rgba(13, 58, 79, 0.22);
+      --shadow-card: 0 1px 2px rgba(13, 58, 79, 0.06), 0 18px 40px -18px rgba(13, 58, 79, 0.34);
+
+      /* Textures are small inline SVGs, so there is nothing extra to download */
+      --grain-on-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -.45'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.4'/%3E%3C/svg%3E");
+      --grain-on-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.23  0 0 0 0 0.31  0 0 0 1.1 -.45'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
+      --ripples: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Ccircle cx='600' cy='600' r='96' stroke-opacity='.40'/%3E%3Ccircle cx='600' cy='600' r='176' stroke-opacity='.30'/%3E%3Ccircle cx='600' cy='600' r='268' stroke-opacity='.22'/%3E%3Ccircle cx='600' cy='600' r='368' stroke-opacity='.16'/%3E%3Ccircle cx='600' cy='600' r='476' stroke-opacity='.115'/%3E%3Ccircle cx='600' cy='600' r='592' stroke-opacity='.08'/%3E%3C/g%3E%3Ccircle cx='1075' cy='633' r='13' fill='%23f07a12' fill-opacity='.22'/%3E%3Ccircle cx='1075' cy='633' r='6' fill='%23f07a12'/%3E%3C/svg%3E");
+      --ripples-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%3E%3Cg fill='none' stroke='%231a6f8c' stroke-width='1.4'%3E%3Ccircle cx='600' cy='600' r='268' stroke-opacity='.16'/%3E%3Ccircle cx='600' cy='600' r='368' stroke-opacity='.12'/%3E%3Ccircle cx='600' cy='600' r='476' stroke-opacity='.09'/%3E%3Ccircle cx='600' cy='600' r='592' stroke-opacity='.065'/%3E%3C/g%3E%3C/svg%3E");
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -120,6 +136,7 @@
     html {
       -webkit-text-size-adjust: 100%;
       scroll-behavior: smooth;
+      background: var(--deep-2); /* only visible if the page is pulled past its ends */
     }
 
     body {
@@ -131,8 +148,10 @@
       line-height: 1.6;
     }
 
-    a { color: var(--teal); }
-    a:hover { color: var(--teal-dark); }
+    ::selection { background: rgba(26, 111, 140, 0.22); }
+
+    a { color: var(--teal); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    a:hover { color: var(--teal-dark); text-decoration-thickness: 2px; }
 
     :focus-visible {
       outline: 3px solid var(--teal);
@@ -150,13 +169,28 @@
     /* Keeps anchored sections from hiding under the sticky header */
     [id] { scroll-margin-top: var(--header-offset); }
 
+    /* ---------- Deep-water bands: hero, page titles, footer ---------- */
+    .hero, .section-head, .site-footer {
+      position: relative;
+      color: #ffffff;
+      background-color: var(--deep);
+      background-image:
+        var(--grain-on-dark),
+        var(--ripples),
+        radial-gradient(55% 170% at 50% 55%, rgba(58, 160, 191, 0.34), rgba(58, 160, 191, 0) 70%),
+        linear-gradient(165deg, var(--deep), var(--deep-2));
+      background-size: 180px 180px, min(1180px, 150vw) auto, auto, auto;
+      background-position: 0 0, 50% 50%, 0 0, 0 0;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    }
+
     /* ---------- Header: logo + navigation tabs ---------- */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 20;
-      border-bottom: 1px solid var(--line);
       background: var(--bg);
+      box-shadow: 0 1px 0 var(--line), 0 12px 24px -20px rgba(13, 58, 79, 0.45);
     }
 
     .header-inner {
@@ -197,18 +231,19 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 0.15rem 0.25rem;
+      gap: 0.15rem 0.2rem;
     }
 
     .main-nav a {
+      position: relative;
       display: block;
-      padding: 0.6rem 0.9rem;
+      padding: 0.7rem 0.95rem;
       font-size: 0.98rem;
       font-weight: 500;
       color: var(--ink);
       text-decoration: none;
-      border-bottom: 3px solid transparent;
-      border-radius: 6px 6px 0 0;
+      border-radius: 999px;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
     .main-nav a:hover {
       background: var(--surface);
@@ -217,66 +252,79 @@
     .main-nav a[aria-current="true"] {
       color: var(--teal-dark);
       font-weight: 600;
-      border-bottom-color: var(--teal);
-      background: var(--surface);
+    }
+    /* A small amber dot marks the page you are on, like a light resting under the current tab */
+    .main-nav a[aria-current="true"]::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0.2rem;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      border-radius: 50%;
+      background: var(--amber);
     }
 
     /* ---------- Page sections ---------- */
-    .page-section {
-      padding: 4.5rem 0 5rem;
-      border-top: 1px solid var(--line);
+    .page-section { padding: 0 0 5.5rem; }
+    .page-section.alt {
+      background-color: var(--surface);
+      background-image: var(--grain-on-light);
     }
-    .page-section.alt { background: var(--surface); }
 
     .section-head {
       text-align: center;
-      padding-bottom: 2.5rem;
+      padding: 3.75rem 0 3.5rem;
     }
+    .section-head + .wrap { padding-top: 3.75rem; }
     .section-head h2 {
       margin: 0;
       font-family: var(--serif);
       font-weight: 500;
-      font-size: clamp(2.2rem, 5vw, 3rem);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      color: var(--teal-dark);
+      font-size: clamp(2.2rem, 5vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-wrap: balance;
     }
     .section-head .name {
       margin: 0.75rem 0 0;
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(1.25rem, 3vw, 1.6rem);
-      color: var(--muted);
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+      color: #c3dfeb;
     }
 
     /* ---------- Hero / Welcome ---------- */
     .hero {
       text-align: center;
-      padding: 3.75rem 0 1rem;
+      padding: 5.25rem 0 5rem;
     }
 
     .hero h1 {
       margin: 0;
       font-family: var(--serif);
       font-weight: 500;
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      color: var(--teal-dark);
+      font-size: clamp(2.7rem, 6.6vw, 4.75rem);
+      line-height: 1.04;
+      letter-spacing: -0.018em;
+      color: #ffffff;
+      text-wrap: balance;
     }
 
     .hero .subtitle {
-      margin: 0.75rem 0 0;
+      margin: 1rem 0 0;
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(1.25rem, 3vw, 1.75rem);
-      color: var(--muted);
+      font-size: clamp(1.25rem, 3vw, 1.8rem);
+      color: #c3dfeb;
     }
 
     .welcome {
       max-width: 44rem;
       margin: 0 auto;
-      padding: 2.5rem 0 0;
+      padding: 3.5rem 0 0;
       text-align: center;
     }
 
@@ -286,12 +334,16 @@
       font-weight: 500;
       font-size: clamp(1.9rem, 4vw, 2.5rem);
       line-height: 1.2;
+      color: var(--teal-dark);
     }
 
     .welcome p {
       margin: 0;
       text-align: left;
       color: var(--ink);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      text-wrap: pretty;
     }
 
     /* ---------- Buttons ---------- */
@@ -300,12 +352,12 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 1rem;
-      padding: 2rem 0 3.5rem;
+      padding: 2.25rem 0 4.75rem;
     }
 
     .btn {
       display: inline-block;
-      padding: 0.9rem 1.75rem;
+      padding: 0.9rem 1.85rem;
       font-family: var(--sans);
       font-size: 1.02rem;
       font-weight: 600;
@@ -313,28 +365,47 @@
       text-align: center;
       border: 2px solid var(--teal);
       border-radius: 999px;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
 
-    .btn-primary { background: var(--teal); color: #ffffff; }
-    .btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #ffffff; }
+    .btn-primary {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px -8px rgba(26, 111, 140, 0.6);
+    }
+    .btn-primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 22px -10px rgba(17, 74, 98, 0.7);
+    }
+    .btn-primary:active { transform: none; }
 
     .btn-secondary { background: var(--bg); color: var(--teal-dark); }
-    .btn-secondary:hover { background: var(--surface-strong); color: var(--teal-dark); }
+    .btn-secondary:hover { background: var(--surface); border-color: var(--teal-dark); color: var(--teal-dark); }
 
     /* ---------- Fees / Hours / Picture ---------- */
+    .info-band {
+      background-color: var(--surface);
+      background-image: var(--grain-on-light);
+      border-top: 1px solid var(--line);
+      padding: 4.5rem 0 5.5rem;
+    }
+
     .info-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 2rem;
       align-items: start;
-      padding-bottom: 4.5rem;
     }
 
     .panel {
-      background: var(--surface);
-      border-radius: 20px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
       padding: 2rem 1.75rem;
+      box-shadow: var(--shadow-soft);
     }
 
     .panel h2 {
@@ -356,9 +427,10 @@
     .price .amount {
       font-family: var(--serif);
       font-weight: 500;
-      font-size: 3rem;
+      font-size: 3.25rem;
       line-height: 1;
-      color: var(--ink);
+      letter-spacing: -0.02em;
+      color: var(--deep);
     }
     .price .unit { font-size: 1.05rem; color: var(--muted); }
 
@@ -374,11 +446,11 @@
       padding: 0;
     }
     .insurers li {
-      padding: 0.5rem 0 0.5rem 1rem;
+      padding: 0.55rem 0 0.55rem 1rem;
       border-left: 3px solid var(--teal);
       margin-bottom: 0.5rem;
-      background: var(--bg);
-      border-radius: 0 8px 8px 0;
+      background: var(--surface);
+      border-radius: 0 10px 10px 0;
     }
 
     .panel .note { margin: 0; color: var(--muted); }
@@ -390,7 +462,7 @@
       grid-template-columns: max-content 1fr;
       gap: 0.6rem 1.25rem;
     }
-    .hours dt { font-weight: 600; }
+    .hours dt { font-weight: 600; color: var(--teal-dark); }
     .hours dd { margin: 0; }
 
     .virtual { margin: 0; }
@@ -399,24 +471,31 @@
 
     .contact-box {
       margin-top: 1.5rem;
-      padding: 1.25rem 1.5rem;
-      background: var(--bg);
-      border: 2px solid var(--teal);
-      border-radius: 16px;
+      padding: 1.35rem 1.6rem;
+      color: #ffffff;
+      border-radius: 18px;
       overflow-wrap: anywhere;
+      background-color: var(--deep);
+      background-image: var(--grain-on-dark), linear-gradient(165deg, var(--deep), var(--deep-2));
+      background-size: 180px 180px, auto;
+      box-shadow: var(--shadow-card);
     }
     .contact-box p { margin: 0 0 0.35rem; }
     .contact-box p:last-child { margin-bottom: 0; }
-    .contact-box .aside { color: var(--muted); font-size: 0.95rem; }
+    .contact-box a { color: #ffffff; text-decoration-color: rgba(255, 255, 255, 0.45); }
+    .contact-box a:hover { color: #ffffff; text-decoration-color: var(--amber); }
+    .contact-box a:focus-visible { outline-color: #ffffff; }
+    .contact-box .aside { color: #b6d6e3; font-size: 0.95rem; }
 
-    .portrait { margin: 0; }
+    /* The portrait sits in a mat with a thin ring around it, an echo of the ripples above */
+    .portrait { margin: 0; padding: 12px; }
 
     .photo-frame {
       width: 100%;
       aspect-ratio: 4 / 5;
       background: var(--surface-strong);
       border: 1px solid var(--line);
-      border-radius: 999px 999px 20px 20px;
+      border-radius: 999px 999px 18px 18px;
       overflow: hidden;
     }
     .photo-frame img {
@@ -425,9 +504,32 @@
       height: 100%;
       object-fit: cover;
     }
+    .portrait .photo-frame {
+      padding: 10px;
+      background: var(--bg);
+      border-color: var(--line-strong);
+      border-radius: 999px 999px 28px 28px;
+      box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.5), 0 0 0 11px var(--line), var(--shadow-card);
+    }
+    .portrait .photo-frame img { border-radius: 999px 999px 18px 18px; }
+
+    /* An empty frame (the About Me picture spot) shows the ripples until a photo is added */
+    .photo-frame:empty {
+      border: 0;
+      background-color: var(--deep);
+      background-image:
+        var(--grain-on-dark),
+        var(--ripples),
+        radial-gradient(70% 55% at 50% 50%, rgba(58, 160, 191, 0.35), rgba(58, 160, 191, 0) 70%),
+        linear-gradient(165deg, var(--deep), var(--deep-2));
+      background-size: 180px 180px, 150% auto, auto, auto;
+      background-position: 0 0, 50% 50%, 0 0, 0 0;
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+      box-shadow: var(--shadow-card);
+    }
 
     .portrait figcaption {
-      margin-top: 1.25rem;
+      margin-top: 1.75rem;
       text-align: center;
       line-height: 1.5;
     }
@@ -463,7 +565,7 @@
     }
     .about-frame {
       aspect-ratio: 3 / 4;
-      border-radius: 20px;
+      border-radius: 18px;
     }
 
     .prose { max-width: 40rem; }
@@ -537,15 +639,17 @@
     }
     .link-list li {
       background: var(--surface);
-      border-radius: 16px;
-      padding: 1.25rem 1.5rem;
+      border-radius: 14px;
+      box-shadow: inset 3px 0 0 var(--teal);
+      padding: 1.25rem 1.5rem 1.25rem 1.75rem;
     }
     .link-list .link-title {
       margin: 0 0 0.35rem;
       font-weight: 600;
       line-height: 1.4;
+      color: var(--teal-dark);
     }
-    .link-list .link-title .by { font-weight: 400; }
+    .link-list .link-title .by { font-weight: 400; color: var(--muted); }
     .link-list .link-url {
       margin: 0;
       overflow-wrap: anywhere;
@@ -568,7 +672,7 @@
 
     .doc {
       background: var(--surface);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 1.25rem 1.5rem;
       display: flex;
       flex-direction: column;
@@ -579,6 +683,7 @@
     .alt .doc {
       background: var(--bg);
       border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
     }
     .alt .file-link { background: var(--bg); }
 
@@ -607,9 +712,9 @@
       background: var(--bg);
       border: 2px solid var(--teal);
       border-radius: 999px;
-      transition: background-color 0.15s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
-    .file-link:hover { background: var(--surface-strong); color: var(--teal-dark); }
+    .file-link:hover { background: var(--teal); color: #ffffff; }
 
     .content p.fine-print {
       margin: 2.5rem 0 0;
@@ -623,7 +728,6 @@
     .tabs-on main { flex: 1 0 auto; }
     .tabs-on .tab-panel { display: none; }
     .tabs-on .tab-panel.active { display: block; }
-    .tabs-on .page-section { border-top: 0; }
 
     /* ---------- Make An Appointment + booking calendar ---------- */
     .owner-note {
@@ -641,39 +745,39 @@
     .owner-note .small { font-size: .95rem; margin: 0; }
     .appt-cta { text-align: center; padding: .5rem 0 2rem; }
     .appt-cta .btn { font-size: 1.15rem; padding: 1.05rem 2.4rem; }
-    .appt-info { max-width: 46rem; margin: 0 auto; padding-bottom: 4rem; text-align: center; color: var(--muted); }
+    .appt-info { max-width: 46rem; margin: 0 auto; padding-bottom: 1rem; text-align: center; color: var(--muted); }
     .appt-info p { margin: 0 0 .6rem; }
 
-    .bk-back { display: inline-block; margin: 0 0 1.25rem; font-weight: 600; }
+    .bk-back { display: inline-block; margin: 0 0 1.5rem; font-weight: 600; }
     .bk-status { min-height: 1.6rem; margin: 0 0 1rem; font-weight: 500; }
     .bk-status.err { color: #9b2c2c; }
     .bk-status.ok { color: var(--teal-dark); }
-    .bk-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: start; padding-bottom: 4.5rem; }
-    .bk-panel { background: var(--surface); border-radius: 20px; padding: 1.75rem; }
+    .bk-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: start; padding-bottom: 1rem; }
+    .bk-panel { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 1.75rem; box-shadow: var(--shadow-card); }
     .bk-panel h3 { margin: 0 0 .9rem; font-family: var(--serif); font-weight: 500; font-size: 1.5rem; line-height: 1.2; color: var(--teal-dark); }
     .bk-month { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
     .bk-month strong { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; color: var(--teal-dark); }
-    .bk-nav { width: 2.6rem; height: 2.6rem; border-radius: 999px; border: 2px solid var(--teal); background: var(--bg); color: var(--teal-dark); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-    .bk-nav:hover:not([disabled]) { background: var(--surface-strong); }
+    .bk-nav { width: 2.6rem; height: 2.6rem; border-radius: 999px; border: 2px solid var(--teal); background: var(--bg); color: var(--teal-dark); font: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; transition: background-color 0.18s ease; }
+    .bk-nav:hover:not([disabled]) { background: var(--surface); }
     .bk-nav[disabled] { opacity: .35; cursor: default; }
     .bk-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .bk-dow { text-align: center; font-size: .82rem; font-weight: 600; color: var(--muted); padding: .25rem 0; }
-    .bk-day { aspect-ratio: 1 / 1; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--muted); font: inherit; font-weight: 500; padding: 0; cursor: default; }
+    .bk-day { aspect-ratio: 1 / 1; border: 2px solid transparent; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; padding: 0; cursor: default; }
     .bk-day.pad { visibility: hidden; }
-    .bk-day.avail { color: var(--teal-dark); font-weight: 600; cursor: pointer; border-color: var(--line); }
+    .bk-day.avail { color: var(--teal-dark); font-weight: 600; cursor: pointer; background: var(--surface); border-color: var(--line-strong); }
     .bk-day.avail:hover { border-color: var(--teal); background: var(--surface-strong); }
-    .bk-day.none { background: transparent; color: #98a8ac; }
+    .bk-day.none { background: transparent; color: #9db2bd; }
     .bk-day.sel { background: var(--teal); border-color: var(--teal); color: #fff; }
     .bk-day.today { text-decoration: underline; text-underline-offset: 3px; }
     .bk-legend { margin: .9rem 0 0; font-size: .92rem; color: var(--muted); }
     .bk-tz { margin: 0 0 1rem; font-size: .95rem; color: var(--muted); }
     .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin-bottom: 1.25rem; }
-    .bk-time { padding: .7rem .5rem; border: 2px solid var(--teal); border-radius: 999px; background: var(--bg); color: var(--teal-dark); font: inherit; font-weight: 600; cursor: pointer; }
-    .bk-time:hover:not([disabled]) { background: var(--surface-strong); }
+    .bk-time { padding: .7rem .5rem; border: 2px solid var(--teal); border-radius: 999px; background: var(--bg); color: var(--teal-dark); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 0.18s ease; }
+    .bk-time:hover:not([disabled]) { background: var(--surface); }
     .bk-time.yours, .bk-time.yours:hover { background: var(--teal); color: #fff; }
-    .bk-time[disabled]:not(.yours) { border-color: var(--line); color: #8a9a9e; text-decoration: line-through; background: transparent; cursor: default; }
+    .bk-time[disabled]:not(.yours) { border-color: var(--line); color: #8a9fab; text-decoration: line-through; background: transparent; cursor: default; }
     .bk-empty { color: var(--muted); margin: 0 0 1rem; }
-    .bk-hold { background: var(--bg); border: 2px solid var(--teal); border-radius: 16px; padding: .8rem 1rem; margin-bottom: 1.1rem; }
+    .bk-hold { background: var(--surface); border: 2px solid var(--teal); border-radius: 16px; padding: .8rem 1rem; margin-bottom: 1.1rem; }
     .bk-hold strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.2rem; color: var(--teal-dark); }
     .bk-hold .count { font-variant-numeric: tabular-nums; font-weight: 600; }
     .bk-hold.low { border-color: #c79a1a; background: #fff8e1; }
@@ -681,17 +785,18 @@
     .bk-form label { display: block; font-weight: 600; font-size: .96rem; margin: 0 0 .85rem; }
     .bk-form input[type=text], .bk-form input[type=email], .bk-form input[type=tel], .bk-form textarea {
       display: block; width: 100%; margin-top: .25rem; padding: .65rem .8rem; font: inherit; font-weight: 400; color: var(--ink);
-      background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px;
     }
+    .bk-form input[type=text]:focus, .bk-form input[type=email]:focus, .bk-form input[type=tel]:focus, .bk-form textarea:focus { border-color: var(--teal); }
     .bk-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
     .bk-form .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 500; }
     .bk-form .check input { margin-top: .35rem; width: 1.1rem; height: 1.1rem; accent-color: var(--teal); }
     .bk-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .bk-form .btn { width: 100%; cursor: pointer; font-family: var(--sans); }
     .bk-form .btn[disabled] { opacity: .55; cursor: default; }
-    .bk-done { max-width: 40rem; margin: 0 auto; text-align: center; padding-bottom: 4.5rem; }
+    .bk-done { max-width: 40rem; margin: 0 auto; text-align: center; padding-bottom: 1rem; }
     .bk-done .when { font-family: var(--serif); font-size: 1.7rem; color: var(--teal-dark); margin: .5rem 0 1rem; }
-    .bk-fallback { background: var(--surface); border-radius: 20px; padding: 2rem; text-align: center; margin-bottom: 4rem; }
+    .bk-fallback { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 2rem; text-align: center; margin-bottom: 1rem; box-shadow: var(--shadow-soft); }
     @media (max-width: 860px) {
       .bk-grid { grid-template-columns: 1fr; }
       .bk-panel { padding: 1.4rem 1.1rem; }
@@ -700,11 +805,14 @@
 
     /* ---------- Footer ---------- */
     .site-footer {
-      border-top: 1px solid var(--line);
-      padding: 1.5rem 0;
+      padding: 2.25rem 0;
       text-align: center;
-      color: var(--muted);
+      color: #a8c8d6;
       font-size: 0.9rem;
+      background-image: var(--grain-on-dark), linear-gradient(165deg, var(--deep), var(--deep-2));
+      background-size: 180px 180px, auto;
+      background-position: 0 0, 0 0;
+      background-repeat: repeat, no-repeat;
     }
 
     /* ---------- Responsive ---------- */
@@ -731,22 +839,29 @@
         padding-top: 0.5rem;
       }
       .main-nav a {
-        border-bottom: 0;
-        border-left: 3px solid transparent;
-        border-radius: 0 6px 6px 0;
-        padding: 0.7rem 0.9rem;
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem 0.7rem 1.6rem;
         font-size: 1rem;
       }
-      .main-nav a[aria-current="true"] { border-left-color: var(--teal); }
+      .main-nav a[aria-current="true"]::after {
+        left: 0.65rem;
+        top: 50%;
+        bottom: auto;
+        margin: -3px 0 0;
+      }
 
       .info-grid {
         grid-template-columns: minmax(0, 1fr);
         max-width: 34rem;
         margin: 0 auto;
       }
-      .portrait { max-width: 22rem; margin: 0 auto; }
+      .portrait { max-width: 23rem; margin: 0 auto; }
 
-      .page-section { padding: 3.5rem 0 4rem; }
+      .page-section { padding-bottom: 4rem; }
+      .section-head { padding: 3rem 0 2.75rem; }
+      .section-head + .wrap { padding-top: 2.75rem; }
+      .hero { padding: 4rem 0 3.75rem; }
+      .info-band { padding: 3.5rem 0 4rem; }
     }
 
     @media (max-width: 800px) {
@@ -763,13 +878,14 @@
     }
 
     @media (max-width: 480px) {
-      .hero { padding-top: 2.5rem; }
+      .hero { padding: 3.25rem 0 3rem; }
       .button-row { flex-direction: column; align-items: stretch; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       * { transition: none !important; }
+      .btn-primary:hover { transform: none; }
     }
   </style>
   <script>document.documentElement.className += " tabs-on";</script>
@@ -813,12 +929,14 @@
 
     <!-- ===================== WELCOME ===================== -->
     <div id="welcome" class="tab-panel active">
-      <div class="wrap">
-
-        <section class="hero">
+      <section class="hero">
+        <div class="wrap">
           <h1>Center for EMDR Therapy</h1>
           <p class="subtitle">Psychotherapy that Transforms</p>
-        </section>
+        </div>
+      </section>
+
+      <div class="wrap">
 
         <section class="welcome" aria-labelledby="welcome-heading">
           <h2 id="welcome-heading">Welcome</h2>
@@ -835,6 +953,10 @@
           <a class="btn btn-secondary" href="#client-forms">Steps to Making An Appointment</a>
         </div>
 
+      </div>
+
+      <div class="info-band">
+        <div class="wrap">
         <div class="info-grid">
 
           <section class="panel" aria-labelledby="fees-heading">
@@ -892,16 +1014,20 @@
           </figure>
 
         </div>
+        </div>
       </div>
     </div>
 
     <!-- ===================== ABOUT ME ===================== -->
     <section class="page-section alt tab-panel" id="about-me" aria-labelledby="about-me-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="about-me-heading">About Me</h2>
           <p class="name">Sherilyn Lacy, LPC-MHSP</p>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <div class="about-layout">
           <figure class="about-photo">
@@ -962,10 +1088,13 @@
 
     <!-- ===================== ABOUT EMDR ===================== -->
     <section class="page-section tab-panel" id="about-emdr" aria-labelledby="about-emdr-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="about-emdr-heading">About EMDR Therapy</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <div class="content">
       <p>
@@ -979,10 +1108,13 @@
 
     <!-- ===================== POLICIES ===================== -->
     <section class="page-section alt tab-panel" id="policies" aria-labelledby="policies-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="policies-heading">Our Policies</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <div class="content">
 
@@ -1181,10 +1313,13 @@
 
     <!-- ===================== VIDEOS ===================== -->
     <section class="page-section tab-panel" id="videos" aria-labelledby="videos-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="videos-heading">Videos</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <div class="content">
       <ul class="link-list" aria-labelledby="videos-heading">
@@ -1216,10 +1351,13 @@
 
     <!-- ===================== RESOURCES ===================== -->
     <section class="page-section tab-panel" id="resources" aria-labelledby="resources-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="resources-heading">Resources</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <div class="content">
       <h3 id="links-heading">Links</h3>
@@ -1242,10 +1380,13 @@
     </section>
 
     <section class="page-section tab-panel" id="appointment" aria-labelledby="appointment-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="appointment-heading">Make An Appointment</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <!-- ============================================================
              NOTE TO SHERILYN: delete this whole box when you are done.
@@ -1275,10 +1416,13 @@
     </section>
 
     <section class="page-section alt tab-panel" id="book" data-nav="appointment" aria-labelledby="book-heading">
-      <div class="wrap">
-        <header class="section-head">
+      <header class="section-head">
+        <div class="wrap">
           <h2 id="book-heading">Book An Appointment</h2>
-        </header>
+        </div>
+      </header>
+
+      <div class="wrap">
 
         <a class="bk-back" href="#appointment">&larr; Back to Make An Appointment</a>
 
